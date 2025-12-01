@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phnom Nom Nom 🇰🇭</title>
+    <style>
+        :root {
+            --primary-color: #FF6B6B;
+            --bg-color: #f7f9fc;
+            --text-color: #2d3436;
+            --card-bg: #ffffff;
+            --border-radius: 16px;
+            --tg-color: #0088cc;
+            --wa-color: #25D366;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            touch-action: manipulation;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 480px;
+            width: 100%;
+        }
+
+        h1 { font-size: 1.8rem; margin: 0 0 5px 0; color: var(--text-color); font-weight: 800; }
+        p.subtitle { color: #888; margin-bottom: 20px; font-size: 0.95rem; font-style: italic;}
+
+        /* Filter Section */
+        .filters {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: #fff;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+
+        /* Pet Toggle */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding-bottom: 5px;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+            margin-left: 8px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* Result Box */
+        .result-box {
+            height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius);
+            background-color: #fafafa;
+            transition: all 0.3s ease;
+            position: relative;
+            user-select: none;
+        }
+        .result-box.active {
+            border-color: var(--primary-color);
+            background-color: #fff5f5;
+            border-style: solid;
+        }
+        .result-box.clickable {
+            cursor: pointer;
+            border-color: var(--primary-color);
+            border-style: solid;
+            background-color: #fff;
+        }
+        .result-box.clickable::after {
+            content: '📍 Tap to open Map';
+            font-size: 0.75rem;
+            color: #FF6B6B;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+        #result {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            padding: 0 10px;
+            line-height: 1.2;
+        }
+
+        /* Share Buttons */
+        .share-actions {
+            display: none;
+            gap: 10px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s;
+        }
+        .share-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+        .share-tg { background-color: var(--tg-color); }
+        .share-wa { background-color: var(--wa-color); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main Button */
+        button#shuffleBtn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            transition: transform 0.1s, box-shadow 0.1s;
+            width: 100%;
+        }
+        button#shuffleBtn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6); }
+        button#shuffleBtn:disabled { background-color: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+
+        /* List Preview */
+        .list-preview {
+            margin-top: 25px;
+            text-align: left;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+        .list-preview h3 {
+            font-size: 0.95rem;
+            margin: 0 0 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hint-text {
+            font-size: 0.75rem;
+            font-weight: normal;
+            color: #999;
+        }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag {
+            background-color: #f1f3f5;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: #555;
+            transition: 0.2s;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid transparent;
+        }
+        
+        .tag:hover { background-color: #e9ecef; }
+        
+        .tag.filtered-in { 
+            background-color: #ffe3e3; 
+            color: #d63031; 
+            border-color: #ffcccc;
+        }
+        
+        .tag.excluded {
+            background-color: #eee !important;
+            color: #aaa !important;
+            text-decoration: line-through;
+            opacity: 0.6;
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Phnom Nom Nom 🇰🇭</h1>
+        <p class="subtitle">Chews Wisely.</p>
+
+        <div class="filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>🍜 Style</label>
+                    <select id="cuisineFilter" onchange="applyFilters()">
+                        <option value="all">Everything</option>
+                        <option value="East Asian">East Asian (CN/JP/KR)</option>
+                        <option value="SE Asian">SE Asian (KH/VN/TH)</option>
+                        <option value="Western">Western</option>
+                        <option value="Flavor">Spice & BBQ</option>
+                        <option value="Lifestyle">Lifestyle (Cafe/Bar)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>💰 Budget</label>
+                    <select id="budgetFilter" onchange="applyFilters()">
+                        <option value="all">Any Budget</option>
+                        <option value="5-10">$5 - $10 (Cheap)</option>
+                        <option value="10-20">$10 - $20 (Mid)</option>
+                        <option value="20-50">$20 - $50 (Fancy)</option>
+                        <option value="50+">$50+ (High-end)</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="flex: 0 0 auto; min-width: 80px;">
+                     <div class="toggle-row">
+                        <label style="margin:0; font-size:0.75rem; display:flex; flex-direction:column; align-items:center;">
+                            🐶 Pet
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="petFilter" onchange="applyFilters()">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-box" id="resultBox" onclick="openGoogleMaps()">
+            <span id="result">❓</span>
+        </div>
+
+        <div class="share-actions" id="shareActions">
+            <a href="#" class="share-btn share-tg" id="shareTg" target="_blank">✈️ Telegram</a>
+            <a href="#" class="share-btn share-wa" id="shareWa" target="_blank">💬 WhatsApp</a>
+        </div>
+
+        <button id="shuffleBtn" onclick="startRoulette()">Pick for me!</button>
+
+        <div class="list-preview">
+            <h3>Candidate List (<span id="count">0</span>) <span class="hint-text">Tap to exclude</span></h3>
+            <div class="tags" id="restaurantList"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 📝 Restaurant Database v11.0 (Strict User List Only)
+         * - Based ONLY on the provided text list + SSAL Chicken
+         * - Removed "Phantoms" (Friends, Botanico, etc.)
+         * - Applied Simplified Categories
+         */
+        const database = [
+            { name: "SSAL Chicken", cuisine: "East Asian", price: "10-20", pet: true },
+            { name: "Ebino Sekai", cuisine: "East Asian", price: "20-50", pet: false },
+            { name: "Hokkaido BBQ", cuisine: "Flavor", price: "20-50", pet: false },
+            { name: "Clam's Seafood Club", cuisine: "Lifestyle", price: "10-20", pet: true },
+            { name: "Oh San Ramen", cuisine: "East Asian", price: "5-10", pet: false },
+            { name: "Ding Wang", cuisine: "East Asian", price: "10-20", pet: true }, 
+            { name: "Hybrid Kitchen", cuisine: "SE Asian", price: "10-20", pet: false },
+            { name: "Eleven One Kitchen", cuisine: "SE Asian", price: "5-10", pet: true },
+            { name: "The Grounds Market", cuisine: "Western", price: "10-20", pet: true },
+            { name: "The Vine", cuisine: "Western", price: "5-10", pet: false },
+            { name: "Gu Xiang Yuan", cuisine: "East Asian", price: "5-10", pet: true }, 
+            { name: "Liu Ge Hot Pot", cuisine: "East Asian", price: "10-20", pet: false },
+            { name: "Qi Gu Ji Fan", cuisine: "East Asian", price: "5-10", pet: false },
+            { name: "Maww", cuisine: "Western", price: "10-20", pet: false },
+            { name: "Oskar Bistro", cuisine: "Western", price: "20-50", pet: false },
+            { name: "Cin Cin", cuisine: "Western", price: "10-20", pet: true },
+            { name: "Khéma La Poste", cuisine: "Western", price: "20-50", pet: false },
+            { name: "Koko Steakhouse", cuisine: "Western", price: "10-20", pet: false },
+            { name: "Enso Cafe", cuisine: "Lifestyle", price: "10-20", pet: true },
+            { name: "Lao Tai Tai Seafood", cuisine: "East Asian", price: "10-20", pet: true }, 
+            { name: "Bun Vietnamese Kitchen", cuisine: "SE Asian", price: "5-10", pet: false }, 
+            { name: "Topaz", cuisine: "Western", price: "50+", pet: false },
+            { name: "Mama Thai", cuisine: "SE Asian", price: "5-10", pet: false },
+            { name: "Bay Area Taco", cuisine: "Western", price: "5-10", pet: true },
+            { name: "Maloop", cuisine: "SE Asian", price: "10-20", pet: true },
+            { name: "La Volpaia", cuisine: "Western", price: "20-50", pet: true },
+            { name: "Paik's Noodle", cuisine: "East Asian", price: "5-10", pet: false },
+            { name: "Pizza 4P's", cuisine: "Western", price: "10-20", pet: false }, 
+            { name: "Uraetei BBQ", cuisine: "Flavor", price: "20-50", pet: false },
+            { name: "Tell Restaurant", cuisine: "Western", price: "20-50", pet: false }, 
+            { name: "Marugame Udon", cuisine: "East Asian", price: "5-10", pet: false },
+            { name: "Le Manolis", cuisine: "Western", price: "20-50", pet: false },
+            { name: "Dosegi", cuisine: "East Asian", price: "10-20", pet: false },
+            { name: "Pho Fortune", cuisine: "SE Asian", price: "5-10", pet: true },
+            { name: "Shangri-La Ramen", cuisine: "East Asian", price: "5-10", pet: false },
+            { name: "Metro Rahu", cuisine: "Lifestyle", price: "10-20", pet: true },
+            { name: "Sundown Social Club", cuisine: "Lifestyle", price: "5-10", pet: true },
+            { name: "Sookdal", cuisine: "Flavor", price: "20-50", pet: false },
+            { name: "Dae Jang Geum", cuisine: "East Asian", price: "20-50", pet: false },
+            { name: "Kami Sushi & BBQ", cuisine: "Flavor", price: "10-20", pet: false },
+            { name: "Yi Sang The Garden", cuisine: "East Asian", price: "10-20", pet: true },
+            { name: "Hops Craft Beer", cuisine: "Lifestyle", price: "10-20", pet: true },
+            { name: "Vehaa", cuisine: "Lifestyle", price: "10-20", pet: false },
+            { name: "Itacate", cuisine: "Western", price: "5-10", pet: true },
+            { name: "Armand's", cuisine: "Western", price: "50+", pet: false },
+            { name: "Cambodian Street BBQ", cuisine: "SE Asian", price: "5-10", pet: true },
+            { name: "Yakitori Lab", cuisine: "East Asian", price: "10-20", pet: false },
+            { name: "No Style", cuisine: "East Asian", price: "10-20", pet: false },
+            { name: "Trattoria Bello", cuisine: "Western", price: "10-20", pet: true },
+            { name: "Cuts", cuisine: "Western", price: "50+", pet: false },
+            { name: "Zhan Liang", cuisine: "East Asian", price: "20-50", pet: false },
+            { name: "Mealea Restaurant", cuisine: "Western", price: "20-50", pet: false }, 
+            { name: "Piccola Italia Da Luigi", cuisine: "Western", price: "10-20", pet: true },
+            { name: "Le Langka", cuisine: "Western", price: "10-20", pet: false }, 
+            { name: "Malis", cuisine: "SE Asian", price: "20-50", pet: false },
+            { name: "Digby's", cuisine: "Western", price: "10-20", pet: false },
+            { name: "Brooklyn Pizza", cuisine: "Western", price: "10-20", pet: true },
+            { name: "Irina Soviet Restaurant", cuisine: "Western", price: "5-10", pet: false },
+            { name: "Elia Greek Kitchen", cuisine: "Western", price: "10-20", pet: true },
+            { name: "Mexicano", cuisine: "Western", price: "10-20", pet: false },
+            { name: "Sumibi Yokocho", cuisine: "East Asian", price: "10-20", pet: false },
+            { name: "Freebird Bar & Grill", cuisine: "Western", price: "10-20", pet: false },
+            { name: "Brasserie Louis", cuisine: "Western", price: "50+", pet: false },
+            { name: "LaBaab", cuisine: "SE Asian", price: "20-50", pet: true }, 
+            { name: "Sang Kee Chaozhou", cuisine: "East Asian", price: "5-10", pet: true }, 
+            { name: "Crystal Jade", cuisine: "East Asian", price: "20-50", pet: false },
+            { name: "Battbong", cuisine: "Lifestyle", price: "10-20", pet: false },
+            { name: "Bornga", cuisine: "Flavor", price: "20-50", pet: false },
+            { name: "Takumi Sushi", cuisine: "East Asian", price: "50+", pet: false },
+            { name: "Sikgaek", cuisine: "East Asian", price: "20-50", pet: false },
+            { name: "Jidaiya Yakitori", cuisine: "East Asian", price: "10-20", pet: false },
+            { name: "Kaifun", cuisine: "Lifestyle", price: "10-20", pet: true },
+            { name: "Adachi", cuisine: "East Asian", price: "50+", pet: false },
+            { name: "Sakana Lab", cuisine: "East Asian", price: "20-50", pet: false }, 
+            { name: "Jaru Korean", cuisine: "Flavor", price: "20-50", pet: false },
+            { name: "Pepe Bistro", cuisine: "Western", price: "20-50", pet: false }, 
+            { name: "Nesat Seafood House", cuisine: "SE Asian", price: "10-20", pet: true },
+            { name: "Pizzeria Matteo", cuisine: "Western", price: "10-20", pet: false },
+            { name: "Katanashi", cuisine: "East Asian", price: "5-10", pet: false },
+            { name: "Le Deli Bistro", cuisine: "Western", price: "10-20", pet: false }, 
+            { name: "Tatie's", cuisine: "Western", price: "5-10", pet: false }, 
+            { name: "Mara Steak", cuisine: "Western", price: "20-50", pet: false },
+            { name: "La Chronique", cuisine: "Western", price: "5-10", pet: true },
+            { name: "Long After Dark", cuisine: "Lifestyle", price: "10-20", pet: true },
+            { name: "Kinin", cuisine: "SE Asian", price: "10-20", pet: true },
+            { name: "Namaste India", cuisine: "Flavor", price: "10-20", pet: false },
+            { name: "Sushi Lab", cuisine: "East Asian", price: "50+", pet: false },
+            { name: "Green Pepper", cuisine: "Western", price: "10-20", pet: false }
+        ];
+
+        // State variables
+        let filteredList = [];
+        let excludedSet = new Set();
+        let isSpinning = false;
+        let currentWinner = "";
+
+        // DOM Elements
+        const resultDisplay = document.getElementById('result');
+        const resultBox = document.getElementById('resultBox');
+        const btn = document.getElementById('shuffleBtn');
+        const listContainer = document.getElementById('restaurantList');
+        const countSpan = document.getElementById('count');
+        const shareActions = document.getElementById('shareActions');
+        const shareTg = document.getElementById('shareTg');
+        const shareWa = document.getElementById('shareWa');
+
+        // Filters
+        const cuisineFilter = document.getElementById('cuisineFilter');
+        const budgetFilter = document.getElementById('budgetFilter');
+        const petFilter = document.getElementById('petFilter');
+
+        function init() {
+            applyFilters();
+        }
+
+        // Filtering Logic
+        function applyFilters() {
+            const cuisineVal = cuisineFilter.value;
+            const budgetVal = budgetFilter.value;
+            const petVal = petFilter.checked;
+
+            filteredList = database.filter(item => {
+                if (cuisineVal !== 'all' && item.cuisine !== cuisineVal) return false;
+                if (budgetVal !== 'all' && item.price !== budgetVal) return false;
+                if (petVal && !item.pet) return false;
+                return true;
+            });
+
+            renderList();
+            updateButtonState();
+
+            if (!isSpinning) {
+                resultDisplay.textContent = "❓";
+                resultBox.classList.remove('clickable');
+                currentWinner = "";
+                shareActions.style.display = 'none';
+            }
+        }
+
+        // Render Tag List
+        function renderList() {
+            listContainer.innerHTML = '';
+            
+            // Filter out duplicates based on name
+            const uniqueList = filteredList.filter((item, index, self) =>
+                index === self.findIndex((t) => (
+                    t.name === item.name
+                ))
+            );
+            
+            countSpan.textContent = uniqueList.length;
+
+            if (uniqueList.length === 0) {
+                listContainer.innerHTML = '<span style="color:#999;font-size:0.9rem;padding:10px;">No matches found...😅</span>';
+                return;
+            }
+
+            uniqueList.forEach(item => {
+                const tag = document.createElement('span');
+                const isExcluded = excludedSet.has(item.name);
+                
+                tag.className = isExcluded ? 'tag excluded' : 'tag filtered-in';
+                tag.textContent = item.name;
+                
+                tag.onclick = () => {
+                    if (isSpinning) return;
+                    if (excludedSet.has(item.name)) {
+                        excludedSet.delete(item.name);
+                    } else {
+                        excludedSet.add(item.name);
+                    }
+                    renderList();
+                    updateButtonState();
+                };
+
+                listContainer.appendChild(tag);
+            });
+        }
+
+        function updateButtonState() {
+            const uniqueList = filteredList.filter((item, index, self) =>
+                index === self.findIndex((t) => t.name === item.name)
+            );
+            const activeList = uniqueList.filter(item => !excludedSet.has(item.name));
+            
+            if (activeList.length === 0) {
+                btn.disabled = true;
+                btn.textContent = "List is empty (or all banned)";
+            } else {
+                btn.disabled = false;
+                btn.textContent = `Pick from these ${activeList.length} places!`;
+            }
+        }
+
+        // Roulette Animation
+        function startRoulette() {
+            const uniqueList = filteredList.filter((item, index, self) =>
+                index === self.findIndex((t) => t.name === item.name)
+            );
+            const activeList = uniqueList.filter(item => !excludedSet.has(item.name));
+            
+            if (activeList.length === 0) return;
+
+            isSpinning = true;
+            currentWinner = "";
+            shareActions.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = "Spinning...";
+            
+            resultBox.classList.add('active');
+            resultBox.classList.remove('clickable');
+            
+            let stepCount = 0;
+            let totalSteps = 25; 
+            let initialSpeed = 50; 
+
+            function runStep(speed) {
+                const randomIndex = Math.floor(Math.random() * activeList.length);
+                resultDisplay.textContent = activeList[randomIndex].name;
+                stepCount++;
+
+                if (stepCount < totalSteps) {
+                    let nextSpeed = speed;
+                    if (stepCount > totalSteps - 10) nextSpeed += 20;
+                    if (stepCount > totalSteps - 5) nextSpeed += 50;
+                    setTimeout(() => runStep(nextSpeed), speed);
+                } else {
+                    currentWinner = activeList[randomIndex].name;
+                    finalizeResult();
+                }
+            }
+            runStep(initialSpeed);
+        }
+
+        function finalizeResult() {
+            resultDisplay.textContent = currentWinner;
+            
+            btn.disabled = false;
+            btn.textContent = "Spin Again";
+            resultBox.classList.remove('active');
+            resultBox.classList.add('clickable');
+            
+            updateShareLinks(currentWinner);
+            shareActions.style.display = 'flex';
+
+            isSpinning = false;
+            if (navigator.vibrate) navigator.vibrate([50, 50, 100]);
+        }
+
+        function updateShareLinks(restaurantName) {
+            const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurantName + " Phnom Penh")}`;
+            const text = `Let's eat here: ${restaurantName}!\n📍Map: ${mapLink}`;
+            
+            shareTg.href = `https://t.me/share/url?url=${mapLink}&text=${encodeURIComponent(`Let's eat here: ${restaurantName}`)}`;
+            shareWa.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        }
+
+        function openGoogleMaps() {
+            if (!isSpinning && currentWinner && resultDisplay.textContent !== "❓") {
+                const query = encodeURIComponent(currentWinner + " Phnom Penh");
+                window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
